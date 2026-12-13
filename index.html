@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>숫자 야구</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== 설정 화면 ===== -->
+  <div id="setup-screen" class="screen active">
+    <div class="setup-inner">
+      <div class="setup-header">
+        <div class="ball-icon">⚾</div>
+        <h1>숫자 야구</h1>
+        <p class="subtitle">컴퓨터와 4자리 숫자 맞추기 대결</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🤖 컴퓨터 난이도</h2>
+        <div class="difficulty-options">
+          <button class="diff-btn selected" data-diff="easy">
+            <span class="diff-name">초보</span>
+            <span class="diff-desc">랜덤 추측</span>
+          </button>
+          <button class="diff-btn" data-diff="medium">
+            <span class="diff-name">중수</span>
+            <span class="diff-desc">체계적 추측</span>
+          </button>
+          <button class="diff-btn" data-diff="hard">
+            <span class="diff-name">고수</span>
+            <span class="diff-desc">최적 전략</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">⏱ 제한 시간</h2>
+        <div class="time-options">
+          <button class="time-btn" data-time="60">1분</button>
+          <button class="time-btn" data-time="120">2분</button>
+          <button class="time-btn" data-time="180">3분</button>
+          <button class="time-btn selected" data-time="0">제한없음</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🔐 내 비밀번호 설정</h2>
+        <p class="hint">1~9 숫자 4개, 중복 없이</p>
+        <div class="digit-inputs">
+          <input type="text" inputmode="numeric" maxlength="1" class="digit-input secret-digit" placeholder="·">
+          <input type="text" inputmode="numeric" maxlength="1" class="digit-input secret-digit" placeholder="·">
+          <input type="text" inputmode="numeric" maxlength="1" class="digit-input secret-digit" placeholder="·">
+          <input type="text" inputmode="numeric" maxlength="1" class="digit-input secret-digit" placeholder="·">
+        </div>
+        <p class="error-msg" id="secret-error"></p>
+      </div>
+
+      <button id="start-btn" class="btn-primary">게임 시작 →</button>
+    </div>
+  </div>
+
+  <!-- ===== 게임 화면 ===== -->
+  <div id="game-screen" class="screen">
+
+    <!-- 상태 바 -->
+    <div id="status-bar" class="status-playing">
+      <span id="status-text">🎯 추측하세요</span>
+      <span id="timer-display">∞</span>
+    </div>
+
+    <!-- 라운드 (가운데 위) -->
+    <div id="round-banner">
+      <span class="round-label">라운드</span>
+      <span id="round-num">1</span>
+    </div>
+
+    <!-- 내 번호 | 컴퓨터 번호 -->
+    <div class="info-row">
+      <div class="info-card">
+        <span class="info-label">내 번호</span>
+        <span id="my-secret" class="secret-display">????</span>
+      </div>
+      <div class="info-card">
+        <span class="info-label">컴퓨터 번호</span>
+        <span class="secret-display computer-hidden">????</span>
+      </div>
+    </div>
+
+    <!-- 숫자 메모판 (가로) -->
+    <div id="number-panel">
+      <div class="num-panel-row">
+        <span class="panel-label">메모</span>
+        <div class="num-buttons">
+          <button class="num-mark" data-n="1" data-state="0">1</button>
+          <button class="num-mark" data-n="2" data-state="0">2</button>
+          <button class="num-mark" data-n="3" data-state="0">3</button>
+          <button class="num-mark" data-n="4" data-state="0">4</button>
+          <button class="num-mark" data-n="5" data-state="0">5</button>
+          <button class="num-mark" data-n="6" data-state="0">6</button>
+          <button class="num-mark" data-n="7" data-state="0">7</button>
+          <button class="num-mark" data-n="8" data-state="0">8</button>
+          <button class="num-mark" data-n="9" data-state="0">9</button>
+        </div>
+      </div>
+      <div class="num-legend">
+        <span class="leg-yes">● 있음</span>
+        <span class="leg-no">● 없음</span>
+        <span class="leg-hint">클릭으로 순환</span>
+      </div>
+    </div>
+
+    <!-- 추측 기록 -->
+    <div id="history-container">
+      <table id="history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>내 추측</th>
+            <th>결과</th>
+            <th>컴퓨터</th>
+            <th>결과</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+      <p id="history-empty">아직 추측 기록이 없습니다</p>
+    </div>
+
+    <!-- 입력 영역 (게임 중) -->
+    <div id="input-area">
+      <p class="input-label">컴퓨터 번호 추측</p>
+      <div class="digit-inputs">
+        <input type="text" inputmode="numeric" maxlength="1" class="digit-input guess-digit" placeholder="·">
+        <input type="text" inputmode="numeric" maxlength="1" class="digit-input guess-digit" placeholder="·">
+        <input type="text" inputmode="numeric" maxlength="1" class="digit-input guess-digit" placeholder="·">
+        <input type="text" inputmode="numeric" maxlength="1" class="digit-input guess-digit" placeholder="·">
+      </div>
+      <p class="error-msg" id="guess-error"></p>
+
+      <!-- 중복 추측 경고 -->
+      <div id="duplicate-warning">
+        <div class="dup-header">
+          <span class="dup-icon">⚠️</span>
+          <span class="dup-msg"></span>
+        </div>
+        <div class="dup-compare">
+          <span class="dup-compare-label">자리별 비교</span>
+          <div class="dup-digits"></div>
+        </div>
+        <div class="dup-actions">
+          <button id="dup-cancel-btn" class="btn-secondary">↩ 다시 입력</button>
+          <button id="dup-confirm-btn" class="btn-secondary btn-warning">그래도 제출</button>
+        </div>
+      </div>
+
+      <div class="submit-wrapper">
+        <button id="submit-btn" class="btn-primary">제출 ✓</button>
+      </div>
+      <div class="game-actions">
+        <button id="forfeit-btn" class="btn-secondary btn-danger">🏳️ 포기하기</button>
+        <button id="ingame-restart-btn" class="btn-secondary">↺ 다시하기</button>
+      </div>
+    </div>
+
+    <!-- 결과 패널 (게임 종료 시, 기록은 위에 그대로) -->
+    <div id="result-panel">
+      <div class="rp-header">
+        <span id="rp-icon">🏆</span>
+        <div class="rp-text">
+          <div id="rp-title">승리!</div>
+          <div id="rp-detail">설명</div>
+        </div>
+      </div>
+      <div class="rp-reveal">
+        <div class="rp-reveal-row">
+          <span>컴퓨터의 번호</span>
+          <strong id="rp-computer">????</strong>
+        </div>
+        <div class="rp-reveal-row">
+          <span>내 번호</span>
+          <strong id="rp-player">????</strong>
+        </div>
+        <div class="rp-reveal-row">
+          <span>총 라운드</span>
+          <strong id="rp-rounds">-</strong>
+        </div>
+      </div>
+      <div class="submit-wrapper">
+        <button id="play-again-btn" class="btn-primary">다시하기 ↺</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
